@@ -58,6 +58,14 @@ def test_gradio_uses_approved_zh_tw_historical_language(test_config) -> None:
         assert forbidden not in text
 
 
+def test_gradio_keeps_fractions_for_validation(test_config) -> None:
+    import gradio as gr
+
+    numbers = [b for b in build_ui(test_config).blocks.values() if isinstance(b, gr.Number)]
+    assert len(numbers) == len(FEATURES) + 1
+    assert all(b.preprocess(25.75) == 25.75 for b in numbers)
+
+
 def test_gradio_pairs_readable_labels_with_canonical_feature_codes(test_config) -> None:
     config, _ = _config(test_config)
     numbers = [

@@ -6,17 +6,17 @@ from __future__ import annotations
 
 import logging
 from pathlib import Path
-from typing import Any
+from typing import Annotated, Any
 
 from fastapi import FastAPI, HTTPException
 from fastapi.responses import PlainTextResponse
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, BeforeValidator, Field
 
 from credit_xai import __version__
 from credit_xai.config import Config
 from credit_xai.constants import DEMO_SCOPE, DISCLAIMER, FEATURES
 from credit_xai.data.schema import SchemaError
-from credit_xai.serving.service import PredictionService, ServiceError
+from credit_xai.serving.service import PredictionService, ServiceError, exact_integer
 
 logger = logging.getLogger(__name__)
 
@@ -48,7 +48,7 @@ _EXAMPLE_FEATURES = {
 
 
 class FeaturesPayload(BaseModel):
-    features: dict[str, int] = Field(
+    features: dict[str, Annotated[int, BeforeValidator(exact_integer)]] = Field(
         description=f"all 23 features: {', '.join(FEATURES)}",
         examples=[_EXAMPLE_FEATURES],
     )
