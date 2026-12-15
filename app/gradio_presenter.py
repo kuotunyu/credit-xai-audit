@@ -24,7 +24,7 @@ from credit_xai.constants import (
     TARGET,
 )
 from credit_xai.data.schema import SchemaError
-from credit_xai.serving.service import ServiceError
+from credit_xai.serving.service import MAX_SAFE_INTEGER, ServiceError, exact_integer
 
 logger = logging.getLogger(__name__)
 
@@ -113,15 +113,13 @@ def feature_mapping(values: Sequence[object]) -> dict[str, int]:
         raise ValueError("必須提供 23 個整數欄位。")
     converted: list[int] = []
     for value in values:
-        if value is None:
-            raise ValueError("必須提供 23 個整數欄位。")
         try:
-            number = float(str(value))
-        except (TypeError, ValueError) as exc:
+            number = exact_integer(value)
+        except ValueError as exc:
             raise ValueError("必須提供 23 個整數欄位。") from exc
-        if not number.is_integer():
-            raise ValueError("必須提供 23 個整數欄位。")
-        converted.append(int(number))
+        if abs(number) > MAX_SAFE_INTEGER:
+            raise ValueError("數值超出瀏覽器可精確表示的整數範圍。")
+        converted.append(number)
     return dict(zip(FEATURES, converted, strict=True))
 
 
@@ -132,12 +130,9 @@ def case_values(
     if test_cases is None or test_cases.empty:
         return None, "目前沒有已處理的測試案例；仍可手動輸入 23 個欄位。"
     try:
-        numeric = float(str(index))
-    except (TypeError, ValueError, OverflowError):
+        resolved = exact_integer(index)
+    except ValueError:
         return None, "案例編號必須是有限整數。"
-    if not math.isfinite(numeric) or not numeric.is_integer():
-        return None, "案例編號必須是有限整數。"
-    resolved = int(numeric)
     if not 0 <= resolved < len(test_cases):
         return None, f"案例編號必須介於 0 與 {len(test_cases) - 1} 之間。"
     try:

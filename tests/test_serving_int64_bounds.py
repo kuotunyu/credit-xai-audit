@@ -183,6 +183,21 @@ def test_missing_feature_still_service_error(service) -> None:
 # -- API boundary: controlled 422 instead of 500 ------------------------------
 
 
+@pytest.mark.parametrize("value", [25.75, -0.5, True, False, "25.00000000000000001", 2.0**53])
+def test_reject_lossy_conversion(service, client, value) -> None:
+    row = VALID_ROW | {NUMERIC_FEATURE: value}
+    with pytest.raises(ServiceError):
+        service.frame_from_features(row)
+    for path in ("/predict", "/explain"):
+        assert client.post(path, json={"features": row}).status_code == 422
+
+
+@pytest.mark.parametrize("value", [25, 25.0, "25", "25.0", np.int64(25)])
+def test_whole_numbers_stay_compatible(service, value) -> None:
+    frame = service.frame_from_features(VALID_ROW | {NUMERIC_FEATURE: value})
+    assert frame[NUMERIC_FEATURE].iloc[0] == 25
+
+
 @pytest.fixture
 def client(monkeypatch, test_config):
     """Real create_app with the service class swapped for the fake, so the app

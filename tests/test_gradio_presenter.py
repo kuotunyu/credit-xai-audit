@@ -158,6 +158,12 @@ def test_feature_mapping_rejects_incomplete_or_fractional_input(
         feature_mapping(values)
 
 
+@pytest.mark.parametrize("value", [True, "25.00000000000000001", 2**53 + 1, -(2**53)])
+def test_ui_rejects_lossy_numbers(value: object) -> None:
+    with pytest.raises(ValueError):
+        feature_mapping([value] + [0] * 22)
+
+
 class _FakeService:
     def explain(self, features: dict[str, int]) -> dict[str, Any]:
         return {

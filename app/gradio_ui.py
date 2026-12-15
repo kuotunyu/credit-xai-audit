@@ -274,7 +274,6 @@ def build_ui(cfg: Config) -> gr.Blocks:
                     with gr.Row(elem_classes="audit-case-controls"):
                         case_index = gr.Number(
                             value=0,
-                            precision=0,
                             step=1,
                             label="案例編號",
                             elem_classes="audit-case-index",
@@ -306,7 +305,6 @@ def build_ui(cfg: Config) -> gr.Blocks:
                                 for feature in features:
                                     controls[feature] = gr.Number(
                                         value=_EXAMPLE[feature],
-                                        precision=0,
                                         step=1,
                                         label=FEATURE_LABELS[feature],
                                         info=feature,

@@ -5,6 +5,7 @@ Gradio UI; never touches the raw dataset."""
 from __future__ import annotations
 
 import logging
+import re
 from pathlib import Path
 from typing import Any
 
@@ -33,6 +34,20 @@ logger = logging.getLogger(__name__)
 # reference-only and numeric ranges remain unenforced.
 _INT64_MIN = int(np.iinfo(np.int64).min)
 _INT64_MAX = int(np.iinfo(np.int64).max)
+MAX_SAFE_INTEGER = 2**53 - 1
+
+
+def exact_integer(value: object) -> int:
+    """Parse a whole number without truncation or a string-to-float round trip."""
+    if isinstance(value, (int, np.integer)) and not isinstance(value, bool):
+        return int(value)
+    if isinstance(value, float) and value.is_integer() and abs(value) <= MAX_SAFE_INTEGER:
+        return int(value)
+    if isinstance(value, str):
+        text = value.strip()
+        if re.fullmatch(r"[+-]?[0-9]+(?:\.0+)?", text):
+            return int(text.partition(".")[0])
+    raise ValueError("expected an exact integer")
 
 
 class ServiceError(RuntimeError):
@@ -69,7 +84,7 @@ class PredictionService:
         if extra:
             raise ServiceError(f"unknown features: {extra}")
         try:
-            row = {f: int(features[f]) for f in FEATURES}
+            row = {f: exact_integer(features[f]) for f in FEATURES}
         except (TypeError, ValueError) as exc:
             raise ServiceError(f"all features must be integers: {exc}") from exc
         unrepresentable = [f for f in FEATURES if not _INT64_MIN <= row[f] <= _INT64_MAX]
