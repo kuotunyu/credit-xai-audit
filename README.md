@@ -32,7 +32,7 @@
 
 本專案是對 [UCI Default of Credit Card Clients](https://archive.ics.uci.edu/dataset/350/default+of+credit+card+clients) 資料集（台灣，2005 年，30,000 筆、23 個特徵）進行的教育用途、可完整重現的可解釋性（XAI）稽核。三個模型家族 — Logistic Regression、Explainable Boosting Machine (EBM)、LightGBM — 依序完成訓練、機率校準與稽核：
 
-- **機率品質**：ROC-AUC、PR-AUC、Log Loss、Brier、ECE、Latency，皆附 95% Bootstrap 信賴區間；
+- **機率品質**：ROC-AUC、PR-AUC、Log Loss、Brier、ECE 皆附 95% Bootstrap 信賴區間；Latency 只報 10 次重複的中位數；
 - **解釋穩定性**：Bootstrap Top-k 排名穩定性與固定案例的 Local Attribution 穩定性；
 - **解釋忠實度 (Faithfulness)**：Top-attributed 特徵替換 vs Matched-random 替換；
 - **族群指標快照**：依 SEX 與預先宣告的年齡分箱，僅作描述性報告。
@@ -201,11 +201,13 @@ uv run --no-sync python -m credit_xai.cli train --model logistic --config config
 uv run --no-sync python -m credit_xai.cli train --model ebm      --config configs/smoke.yaml
 uv run --no-sync python -m credit_xai.cli train --model lightgbm --config configs/smoke.yaml
 uv run --no-sync python -m credit_xai.cli calibrate --config configs/smoke.yaml
-uv run --no-sync python -m credit_xai.cli evaluate  --config configs/smoke.yaml
-uv run --no-sync python -m credit_xai.cli explain   --config configs/smoke.yaml
+uv run --no-sync python -m credit_xai.cli evaluate  --config configs/smoke.yaml --force
+uv run --no-sync python -m credit_xai.cli explain   --config configs/smoke.yaml --force
 uv run --no-sync python -m credit_xai.cli report    --config configs/smoke.yaml
 uv run --no-sync python -m credit_xai.cli serve     --config configs/smoke.yaml  # API + /ui
 ```
+
+`results/` 已提交 Full run 的 Checkpoint，所以 `evaluate` 與 `explain` 要加 `--force` 才能改用 smoke 設定重跑。這組指令會覆寫 `results/`、`manifests/`、`assets/` 內已提交的檔案，`report` 也會改寫兩份 README 的表格；試跑後用 `git restore results manifests assets README.md README_en.md` 還原。
 
 `configs/smoke.yaml` 可以在一般筆電 CPU 上數分鐘內跑完；`configs/full.yaml` 提高所有預算（1,000 次 Bootstrap 重抽樣、20 次 Refit、完整測試集 SHAP）。被接受的 Full run 在 Colab CPU 上約需 4.5 小時。長任務在每次迭代皆存有 Checkpoint，支援 `--resume` 斷點續跑。全流程不依賴 GPU。
 
@@ -223,7 +225,7 @@ docker compose --profile smoke run smoke   # 於容器內對合成資料執行�
 ## 專案結構
 
 ```text
-configs/          smoke.yaml / full.yaml（僅預算與樣本數不同）
+configs/          smoke.yaml / full.yaml（預算、樣本數與部分模型超參數不同）
 manifests/        凍結資料指紋、切分索引、結構契約與固定案例
 src/credit_xai/   核心邏輯（data, models, calibration, metrics, explain, fairness, reporting, serving）
 results/raw/      機器產生的步驟輸出（不可變審計追蹤）

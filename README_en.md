@@ -31,7 +31,7 @@ Review the [methodology](#methodology-in-one-page), [limitations](#limitations-a
 
 An educational, reproducible explainability (XAI) audit of the [UCI Default of Credit Card Clients](https://archive.ics.uci.edu/dataset/350/default+of+credit+card+clients) dataset (Taiwan, 2005; 30,000 clients, 23 features). Three model families — logistic regression, Explainable Boosting Machine (EBM), and LightGBM — are trained, calibrated, and audited for:
 
-- **probability quality** (ROC-AUC, PR-AUC, log loss, Brier, ECE, latency, all with 95% bootstrap confidence intervals),
+- **probability quality** (ROC-AUC, PR-AUC, log loss, Brier and ECE with 95% bootstrap confidence intervals; latency as the median of 10 repeats),
 - **explanation stability** (bootstrap top-k rank stability and fixed-case local attribution stability),
 - **explanation faithfulness** (top-attributed vs matched-random feature replacement),
 - a **descriptive group-metric snapshot** by sex and predeclared age bins.
@@ -196,11 +196,13 @@ uv run --no-sync python -m credit_xai.cli train --model logistic --config config
 uv run --no-sync python -m credit_xai.cli train --model ebm      --config configs/smoke.yaml
 uv run --no-sync python -m credit_xai.cli train --model lightgbm --config configs/smoke.yaml
 uv run --no-sync python -m credit_xai.cli calibrate --config configs/smoke.yaml
-uv run --no-sync python -m credit_xai.cli evaluate  --config configs/smoke.yaml
-uv run --no-sync python -m credit_xai.cli explain   --config configs/smoke.yaml
+uv run --no-sync python -m credit_xai.cli evaluate  --config configs/smoke.yaml --force
+uv run --no-sync python -m credit_xai.cli explain   --config configs/smoke.yaml --force
 uv run --no-sync python -m credit_xai.cli report    --config configs/smoke.yaml
 uv run --no-sync python -m credit_xai.cli serve     --config configs/smoke.yaml  # API + /ui
 ```
+
+`results/` already holds the committed full-run checkpoints, so `evaluate` and `explain` need `--force` to run again under the smoke config. These commands overwrite committed files in `results/`, `manifests/` and `assets/`, and `report` also rewrites the tables in both READMEs; restore them afterwards with `git restore results manifests assets README.md README_en.md`.
 
 `configs/smoke.yaml` finishes in minutes on a laptop CPU; `configs/full.yaml` raises every budget (1,000 bootstrap replicates, 20 refits, full-test SHAP). The accepted full run took approximately 4.5 hours on Colab CPU. Long steps checkpoint each iteration and support `--resume` after interruption. No GPU is used anywhere.
 
@@ -218,7 +220,7 @@ No model bundle is published. Without a locally trained, hash-checked bundle, th
 ## Repository layout
 
 ```text
-configs/          smoke.yaml / full.yaml (only budgets differ)
+configs/          smoke.yaml / full.yaml (budgets, sample sizes and some model hyperparameters differ)
 manifests/        committed provenance: dataset fingerprint, frozen split, schema, fixed cases
 src/credit_xai/   all logic (data, models, calibration, metrics, explain, fairness, reporting, serving)
 results/raw/      machine-written step outputs (committed audit trail)
