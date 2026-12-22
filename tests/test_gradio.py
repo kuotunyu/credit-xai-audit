@@ -32,9 +32,10 @@ def test_mounted_gradio_keeps_the_audit_stylesheet(test_config) -> None:
 
     app = mount_ui(create_app(test_config), test_config, path="/ui")
     mounted_ui = next(route.app for route in app.routes if getattr(route, "path", None) == "/ui")
-    config = mounted_ui.get_blocks().config
+    blocks = mounted_ui.get_blocks()
 
-    assert "--audit-field: #f6f3ec" in config["css"].lower()
+    assert "--audit-field: #f6f3ec" in blocks.config["css"].lower()
+    assert blocks.run_history is False
 
 
 def test_gradio_uses_approved_zh_tw_historical_language(test_config) -> None:

@@ -114,8 +114,8 @@
     },
     {
       "path": "app/gradio_ui.py",
-      "bytes": 14675,
-      "sha256": "cacfa8e2e7a3c4738e53fd64e6498ca7997940720b030fd222482f47907c06b1"
+      "bytes": 14706,
+      "sha256": "29ce2976e0271f77e1cd74480257ed62e362edfdcce04ae5591f8a5ceb82ee59"
     },
     {
       "path": "app/main.py",
@@ -214,8 +214,8 @@
     },
     {
       "path": "pyproject.toml",
-      "bytes": 2210,
-      "sha256": "3bf772386eaddcd6afe7327c310e7e97fe16d56d55fe5c511b36075a300c5a72"
+      "bytes": 2212,
+      "sha256": "f6b71fb1e7734cb153f28e0bd15365392d342c72ba2ef3f49684f45191253f48"
     },
     {
       "path": "results/derived/summary.json",
@@ -884,8 +884,8 @@
     },
     {
       "path": "tests/test_gradio.py",
-      "bytes": 12454,
-      "sha256": "b3727c98074171c9eac552ce2260e729d7d6907b836fd215e3d55d12dcb86b69"
+      "bytes": 12493,
+      "sha256": "9d5fb4d84be460d5675016514e363dd8386b426d1377ec443735905e4512f9d0"
     },
     {
       "path": "tests/test_gradio_presenter.py",
@@ -959,8 +959,8 @@
     },
     {
       "path": "uv.lock",
-      "bytes": 249770,
-      "sha256": "2cb634ffa7aa1fa524d02a6b95b6d4e286b93593d6618d5bd7b6bed8d58665cb"
+      "bytes": 247234,
+      "sha256": "41a749a502cfb5b5a6a9ecc318688644947cdde0570a46109e9a7c81e726351f"
     }
   ]
 }

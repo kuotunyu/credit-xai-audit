@@ -382,5 +382,6 @@ def mount_ui(app: FastAPI, cfg: Config, path: str = "/ui") -> FastAPI:
             path=path,
             theme=_theme(),
             css_paths=_CSS_PATH,
+            run_history=False,
         ),
     )
