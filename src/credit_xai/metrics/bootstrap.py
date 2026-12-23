@@ -4,8 +4,8 @@
   class counts, so no replicate is ever single-class (documented trade-off: this
   conditions on the observed prevalence).
 - Every iteration derives its own RNG from (seed, step_name, iteration), so a
-  resumed run produces byte-identical results to an uninterrupted one, and the
-  same replicate index uses the same resample across models (paired bootstrap).
+  resumed run produces byte-identical results to an uninterrupted one. Step names
+  include the model, so resamples are not paired across models.
 """
 
 from __future__ import annotations
