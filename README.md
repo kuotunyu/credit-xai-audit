@@ -241,7 +241,7 @@ app/              FastAPI 應用程式與 Gradio 審計控制台 UI
 - **資料**：UCI id=350，官方典藏庫下載（SHA-256 鎖定於 `manifests/dataset_fingerprint.json`）。移除 `ID`，未記載代碼收斂至既有類別（EDUCATION {0,5,6}→4, MARRIAGE {0}→3），詳見 [DATA_CARD.md](DATA_CARD.md)。
 - **切分**：分層 70/15/15（21,000 / 4,500 / 4,500），以明確索引凍結於 `manifests/split_manifest.json`，下游代碼絕不重新隨機切分。
 - **校準**：Platt sigmoid 與 Isotonic 回歸僅於 Validation 預測上擬合；以 Validation Log Loss 擇優；決策門檻凍結於 Validation 之 (1 − Base Rate) 分位數。
-- **信賴區間**：分層 Test-set Bootstrap（保持類別比例），固定種子生成，支援重現與成對比較。
+- **信賴區間**：分層 Test-set Bootstrap（保持類別比例），固定種子生成，可重現。各模型的重抽樣彼此獨立（種子含模型名稱），不能按輪次做跨模型成對比較；同一模型校準前後才是成對。
 - **穩定度**：`refit` = 重新訓練於 Bootstrap 訓練重抽樣（流程穩定度）；`resample` = 僅重抽樣解釋樣本（估計器雜訊底限）。
 - **忠實度**：將 Top-attributed 特徵替換為 Validation 供體值，對比隨機替換特徵之 |Δp| 比值。此為 Explainer-model 配對之 Sanity check，非因果推論。
 - **族群快照**：僅作描述性快照，小樣本格抑制 CI，詳見 [MODEL_CARD.md](MODEL_CARD.md)。

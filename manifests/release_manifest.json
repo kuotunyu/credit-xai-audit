@@ -89,13 +89,13 @@
     },
     {
       "path": "README.md",
-      "bytes": 16198,
-      "sha256": "d7f24f7ab55e44620d234f36481d22ec10087d6c45b88258636a9788e9266c96"
+      "bytes": 16324,
+      "sha256": "e096e789e8702b86eb91901925dcdb79881bc4e5c8d0c3e028c51d09d52dd575"
     },
     {
       "path": "README_en.md",
-      "bytes": 16799,
-      "sha256": "afbf30934426c2cdf10e38c4da7e2b76cee1af73c2c703c8c1e8fc928da260e9"
+      "bytes": 16912,
+      "sha256": "c3cd9279e5af2c69b2ea98c8ce859d72bdab8bd3b82de24e8490f170861466e4"
     },
     {
       "path": "SECURITY.md",
@@ -649,8 +649,8 @@
     },
     {
       "path": "src/credit_xai/metrics/bootstrap.py",
-      "bytes": 3209,
-      "sha256": "0404dfc906b8f82190be5b6b64f4bcf4ef3184d0de52b5a1f916623ca050f2e0"
+      "bytes": 3196,
+      "sha256": "69daa8c3f0c28843cef6cc5b08a362294e7aaf093a37eb5a7b0754d734b1b6bb"
     },
     {
       "path": "src/credit_xai/metrics/core.py",
